@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111019">
+<title>PlayLink | Wireless Gamepad</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="top"><a href="/" class="brand"><span class="logo" aria-hidden="true">✥</span> Play<span>Link</span></a><div class="top-right"><span id="mode" class="pill">PlayLink</span><a id="nav" href="/controller">Open controller ↗</a></div></header>
+<main id="dashboard" hidden>
+  <div class="intro"><div><h1>Gamepad hub<span>.</span></h1><p>Turn your phone into a wireless controller for your PC.</p></div><button class="quiet" id="toggle">Pause session</button></div>
+  <div class="grid">
+    <section class="panel pairing"><div class="section-head"><div class="icon">⌁</div><div><h2>Connect a phone</h2><p id="pair-description">Join from your phone on the same Wi-Fi.</p></div></div>
+      <div class="pair-body"><div id="qr-box" class="qr-box"><img id="qr" alt="Scan to open the PlayLink controller" hidden><span id="qr-placeholder">⌁</span></div><div class="pair-info"><small>PAIRING CODE</small><strong id="pin">······</strong><div class="pair-actions"><button id="copy" class="quiet">Copy link</button><button id="rotate" class="quiet" title="New pairing code" aria-label="New pairing code">↻</button></div><p id="pair-feedback" aria-live="polite"></p></div></div>
+      <div class="host-address"><span>Host address</span><code id="address">—</code></div>
+    </section>
+    <section class="panel players"><div class="section-head"><div class="icon">◈</div><div><h2>Players</h2><p>One controller per connected phone.</p></div><span class="count" id="count">0 / 4</span></div><div id="slots" class="slots"></div></section>
+  </div>
+  <section class="panel tester"><div class="section-head"><div class="icon">✦</div><div><h2>Input monitor</h2><p>Check which buttons and sticks the host receives.</p></div><select id="monitor-player" aria-label="Player to monitor"><option value="1">Player 1</option><option value="2">Player 2</option><option value="3">Player 3</option><option value="4">Player 4</option></select></div><div class="monitor"><div id="indicators" class="indicators"></div><div class="readout"><span>LEFT STICK <b id="left-values">0.00 / 0.00</b></span><span>RIGHT STICK <b id="right-values">0.00 / 0.00</b></span></div></div></section>
+  <p id="host-error" role="status"></p>
+</main>
+<main id="controller" hidden>
+  <div class="intro"><div><h1>Controller<span>.</span></h1><p id="status" role="status">Enter a pairing code to connect.</p></div><button class="quiet" id="leave" hidden>Disconnect</button></div>
+  <form id="join" class="panel join"><label for="key">Pairing code</label><input id="key" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Six-digit code"><button class="primary">Connect</button></form>
+  <div id="tilt-controls" class="tilt-controls" hidden>
+    <button type="button" class="quiet" id="tilt-toggle" aria-pressed="false">Enable tilt steering</button>
+    <button type="button" class="quiet" id="tilt-calibrate" hidden>Calibrate</button>
+    <label id="tilt-reverse-label" hidden><input type="checkbox" id="tilt-reverse"> Reverse</label>
+    <span id="tilt-status" role="status"></span>
+  </div>
+  <section class="panel gamepad" aria-label="Game controller">
+    <div class="shoulders"><div><button data-button="lt">LT</button><button data-button="lb">LB</button></div><div><button data-button="rb">RB</button><button data-button="rt">RT</button></div></div>
+    <div class="gamepad-center">
+      <div class="cluster dpad" aria-label="Directional pad">
+        <button data-button="up" aria-label="Up">▲</button><button data-button="left" aria-label="Left">◀</button><button data-button="right" aria-label="Right">▶</button><button data-button="down" aria-label="Down">▼</button>
+      </div>
+      <div class="middle"><span class="logo">✥</span><div><button data-button="select">SELECT</button><button data-button="start">START</button></div></div>
+      <div class="cluster face" aria-label="Action buttons">
+        <button data-button="y">Y</button><button data-button="x">X</button><button data-button="b">B</button><button data-button="a">A</button>
+      </div>
+    </div>
+    <div class="sticks"><div><div class="stick" data-stick="0" aria-label="Left analog stick"><i></i></div><button data-button="ls">L3</button></div><div><div class="stick" data-stick="2" aria-label="Right analog stick"><i></i></div><button data-button="rs">R3</button></div></div>
+  </section>
+</main>
+<footer><span>PLAYLINK</span><span>Wireless PC gamepad</span></footer>
+</body>
+</html>
