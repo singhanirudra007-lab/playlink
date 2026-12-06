@@ -40,15 +40,15 @@ footer{display:flex;justify-content:space-between;color:#a49ab6;padding-top:21px
 .shoulders,.gamepad-center,.sticks{display:flex;justify-content:space-between;align-items:center}.shoulders>div,.middle>div{display:flex;gap:5px}
 .gamepad button{touch-action:none;background:#171522;border:1px solid #5c4a75;color:#eae1fb;border-radius:9px;min-width:41px;min-height:36px;padding:3px;font-weight:750}
 .gamepad button.pressed{background:var(--accent);color:#201630}
-.gamepad-center{margin-top:10px}
+.gamepad-center{margin-top:clamp(24px,5vw,32px)}
 .cluster{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px;width:clamp(104px,22vw,150px);aspect-ratio:1}
 .cluster button{min-width:0;min-height:0;grid-area:1/2}.cluster button:nth-child(2){grid-area:2/1}.cluster button:nth-child(3){grid-area:2/3}.cluster button:nth-child(4){grid-area:3/2}
 .face button{border-radius:50%}.face button[data-button=y]{color:#f9d77d}.face button[data-button=x]{color:#97c1ff}.face button[data-button=b]{color:#ff9cab}.face button[data-button=a]{color:#92e5ae}
 .middle{display:grid;justify-items:center;gap:14px}.middle button{font-size:9px;min-height:28px;min-width:36px}
 .sticks{justify-content:space-evenly;gap:12px}.sticks>div{display:grid;justify-items:center;gap:6px}.sticks button{font-size:10px;min-height:25px}
-.stick{position:relative;display:grid;place-items:center;width:clamp(66px,16vw,114px);aspect-ratio:1;border-radius:50%;background:#13111d;border:1px solid #57466e;touch-action:none}.stick i{width:57%;aspect-ratio:1;border-radius:50%;background:linear-gradient(#504368,#30273e);border:1px solid #75618f;pointer-events:none}
+.stick{position:relative;display:grid;place-items:center;width:clamp(88px,24vw,144px);aspect-ratio:1;border-radius:50%;background:#13111d;border:1px solid #57466e;touch-action:none}.stick i{width:57%;aspect-ratio:1;border-radius:50%;background:linear-gradient(#504368,#30273e);border:1px solid #75618f;pointer-events:none}
 @media(max-width:720px){.grid{grid-template-columns:1fr}.intro{margin-top:29px}.top{height:59px;padding-inline:14px}.top-right{gap:7px}.top-right a{padding:6px;font-size:11px}.pill{font-size:10px}main,footer{padding-inline:12px}.panel{padding:14px}.join{flex-wrap:wrap}.section-head p{font-size:12px}}
-@media(orientation:landscape) and (max-height:530px){body.controller-page .top,body.controller-page footer{display:none}#controller .intro{margin:6px 0}#controller h1{font-size:22px;margin-bottom:3px}.cluster{width:95px}.stick{width:66px}.gamepad{padding:6px 15px}.gamepad-center{margin-top:0}}
+@media(orientation:landscape) and (max-height:530px){body.controller-page .top,body.controller-page footer{display:none}#controller .intro{margin:6px 0}#controller h1{font-size:22px;margin-bottom:3px}.cluster{width:95px}.stick{width:clamp(78px,24vh,112px)}.gamepad{padding:6px 15px}.gamepad-center{margin-top:clamp(18px,5vh,26px)}}
 
 .tilt-controls{max-width:820px;margin:0 auto 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}
 .tilt-controls label{display:flex;align-items:center;gap:3px}
