@@ -90,3 +90,4 @@ npm.cmd start
 - Larger left and right analog sticks in portrait and landscape.
 
 LICENSE
+https://github.com/singhanirudra007-lab/playlink/blob/22e818404f54ae1147ae1a138797051f7db3e886/LICENSE
