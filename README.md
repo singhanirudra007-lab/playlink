@@ -89,4 +89,4 @@ npm.cmd start
 - More space between **RB/RT and Y** and between **LT/LB and Up** for pressing those controls together.
 - Larger left and right analog sticks in portrait and landscape.
 
-[LICENSE.txt](https://github.com/user-attachments/files/36064397/LICENSE.txt)
+LICENSE
