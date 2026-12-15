@@ -1,47 +1,54 @@
 # PlayLink
 
-Turn your phone into a wireless game controller for your Windows PC. Open PlayLink, scan the QR code, and use your phone’s touchscreen to play. Tilt your phone to steer in racing games or control the camera in games that accept right-stick aiming.
+Turn your phone into a wireless game controller for your Windows PC. Open the PlayLink dashboard, scan the QR code, and play over Wi-Fi with touch controls. You can also use your phone’s tilt to steer or move the in-game camera.
 
-[**Download PlayLink for Windows**](https://github.com/singhanirudra007-lab/playlink/releases/latest/download/PlayLinkSetup.exe) · [View releases](https://github.com/singhanirudra007-lab/playlink/releases)
+[**Download PlayLink for Windows**](https://github.com/singhanirudra007-lab/playlink/releases/latest/download/PlayLinkSetup.exe) · [View all releases](https://github.com/singhanirudra007-lab/playlink/releases)
+
+## What’s new in v0.1.2
+
+- Black-and-white dashboard and controller.
+- **Lock screen** for fullscreen play, with a compact landscape layout when fullscreen is unavailable.
+- Lower **L3** and **R3** buttons, with more room between **LT** and the D-pad and between **RT** and the face buttons.
+- Separate tilt modes for **Steering** and **Aiming**, with sensitivity, inversion, and clear calibration feedback.
 
 ## What you need
 
 - Windows 10 or 11 on a 64-bit Intel or AMD PC
 - A phone with a modern web browser
-- Your phone and PC connected to the same Wi-Fi network
+- Your phone and PC on the same Wi-Fi network
 - A Windows game that supports Xbox-style controllers (XInput)
-
-The Windows installer includes the runtimes PlayLink needs. Your phone runs the controller in its browser.
 
 ## Install and play
 
-1. **Download and run `PlayLinkSetup.exe`.** If the installer opens the **ViGEmBus** driver setup, complete it. Restart Windows if prompted. The installer is unsigned, so Windows may display an unknown-publisher warning.
-2. **Open PlayLink from the Windows Start menu.** The dashboard should open in your default browser. If it doesn’t, copy the full **PC dashboard** address from the PlayLink window and paste it into your PC browser. Leave the PlayLink window open while you play.
-3. **Connect your phone.** Scan the QR code on the dashboard with your phone’s camera. Tap the link that appears. Once the dashboard shows **Player 1 · Connected**, the phone is ready to use. Up to four phones can pair as separate controllers.
-4. **Launch your game.** Try navigating the game menu with the D-pad and selecting an option with **A**. If the game was already running, close and reopen it with your phone connected.
+1. Download and run **`PlayLinkSetup.exe`**. If you’re updating, close PlayLink first. The installer includes Node.js and Python. If the **ViGEmBus** driver installer opens, complete it and restart Windows if prompted.
+2. Open **PlayLink** from the Windows **Start** menu. The dashboard should open in your default browser. If it doesn’t, copy the full **PC dashboard** address from the PlayLink window, including everything after `#`. Leave the PlayLink window open while you play.
+3. Scan the dashboard’s **QR code** with your phone. When the dashboard shows **Player 1 · Connected**, you’re ready to test. Up to four phones can pair as separate controllers.
+4. Launch your game with the phone already connected. Try moving through the menu with the D-pad and selecting an option with **A**.
 
-**Pair manually:** Open the **Host address** shown on the dashboard in your phone browser, adding `/controller` at the end. Enter the six-digit pairing code from the dashboard.
+**Pair manually** by opening the dashboard’s **Host address** on your phone with `/controller` added at the end. Enter the six-digit pairing code shown on the laptop.
 
-**Test your controls in Windows:** Press **Windows key + R**, type `joy.cpl`, and press **Enter**. Select the controller and open **Properties → Test**. Press **A** and move the left stick on your phone. The button indicator and stick position should respond.
+**Test your inputs in Windows** by pressing **Windows key + R**, typing `joy.cpl`, and pressing **Enter**. Select the controller and open **Properties → Test**. Press **A** and move the left stick on your phone. The indicators in Windows should respond.
 
-## Landscape play
+The Windows installer is unsigned, so Windows may show an unknown-publisher warning. Get your copy from this repository’s [Releases page](https://github.com/singhanirudra007-lab/playlink/releases).
 
-Turn your phone sideways and tap **Lock screen**. PlayLink requests fullscreen and keeps the controls visible in the available space. If fullscreen is unavailable, the browser bars stay visible and PlayLink uses a compact controller. Tap **Unlock screen** to return to the normal page.
+## Play in landscape
 
-## Tilt controls
+Turn your phone sideways and tap **Lock screen**. PlayLink opens fullscreen when the browser allows it. On browsers that keep their address and navigation bars visible, PlayLink uses a compact controller layout. Tap **Unlock screen** to return to the normal page.
 
-Touch controls work with the standard setup. To read your phone’s motion, PlayLink needs a trusted HTTPS connection. This setup was tested with Android Chrome.
+## Optional tilt steering and aiming
 
-### Set up HTTPS once
+Tilt needs a trusted **HTTPS** connection so the phone’s browser can read motion. The setup below is for **Android Chrome**. You can use touch controls as soon as your phone is paired.
 
-1. Find **Host address** on the PlayLink dashboard and write down its IP address. For example, if it shows `http://192.168.1.5:3000`, the IP address is `192.168.1.5`. Then close the PlayLink window.
-2. Open PowerShell and install `mkcert`:
+### Set up HTTPS on your PC and phone
+
+1. Find the IP address in **Host address** on the PlayLink dashboard. For example, if it shows `http://192.168.1.5:3000`, the IP address is `192.168.1.5`. Close PlayLink.
+2. On your PC, open PowerShell and install `mkcert`.
 
    ```powershell
    winget install --id FiloSottile.mkcert -e --source winget
    ```
 
-3. Close and reopen PowerShell. Run these lines one at a time. Replace `192.168.1.5` with your PC’s IP address from step 1.
+3. Close and reopen PowerShell. Run these lines one at a time. Replace `192.168.1.5` with the IP address you wrote down. If Windows asks you to trust the local certificate authority that `mkcert` just created, confirm the prompt.
 
    ```powershell
    mkcert -install
@@ -49,30 +56,34 @@ Touch controls work with the standard setup. To read your phone’s motion, Play
    Copy-Item (Join-Path (mkcert -CAROOT) 'rootCA.pem') "$env:USERPROFILE\Downloads\playlink-ca.crt"
    ```
 
-4. Copy **`playlink-ca.crt`** from your PC’s Downloads folder to your phone. On Android, open **Settings**, search for **CA certificate**, and install the `.crt` file you just created. You only need to transfer that `.crt` file. Keep the private keys on your PC and out of GitHub.
-5. Open **PlayLink** from Start again. It will pick up the certificate and key you saved in your Windows user folder. Open the new **`https://`** dashboard and scan the new QR code. The controller page should open over HTTPS without a certificate warning.
+4. Transfer **`playlink-ca.crt`** from your PC’s Downloads folder to your phone. On Android, open **Settings**, search for **CA certificate**, and install that file. Keep the private key files on your PC.
+5. Open **PlayLink** from Start again. It will use the certificate and key saved in your Windows user folder. Open the new **`https://`** dashboard and scan its QR code. The controller page should open over HTTPS without a certificate warning.
 
-### Calibrate and check your input
+### Calibrate and use tilt
 
-1. Pair your phone and tap **Motion → Enable tilt**. Allow motion access if asked.
-2. Choose **Steering · Left stick** for racing or **Aiming · Right stick** for camera movement. Hold the phone upright in your playing position, tap **Calibrate**, and keep it steady until you see **Calibrated**.
-3. Check **Input monitor** on the PC. Steering moves the left stick horizontally. Aiming moves the right stick horizontally and vertically. Adjust **Sensitivity** or the inversion options to suit the game.
-4. Close **Motion** when you are ready to play. The touch stick takes priority while you hold it. Recalibrate if you rotate the screen or change your grip.
+1. On your phone, tap **Motion → Enable tilt**. Allow motion access if asked.
+2. Choose **Steering · Left stick** for racing or **Aiming · Right stick** for two-axis camera movement.
+3. Hold the phone upright in your normal playing position. Tap **Calibrate** and hold still until you see **Calibrated**. If PlayLink detects movement during calibration, hold steady and try again.
+4. Tilt while watching the dashboard’s **Input monitor**. In Steering mode, the left stick should move horizontally. In Aiming mode, the right stick should move horizontally and vertically. Adjust **Sensitivity** or the inversion options to match your preference.
+5. Close the **Motion** panel and play. Recalibrate if you rotate the phone or change how you’re holding it.
 
-Aim mode uses the game's normal XInput camera controls. Look speed, dead zones, and input support vary by game.
+Aim mode uses the game’s normal controller camera input. Controller support, camera sensitivity, and dead zones depend on the game.
 
 ## Troubleshooting
 
-| What happens | What to try |
+| What you see | What to try |
 | --- | --- |
-| The phone can’t open the QR link | Check that both devices are on the same Wi-Fi and that PlayLink is still running. If Windows Firewall prompts you, allow PlayLink’s Node.js runtime on **private networks**. Guest Wi-Fi may block devices from reaching each other. |
-| PlayLink can’t connect to ViGEmBus | Complete the driver setup and restart Windows. If the error continues, check **Device Manager → System devices → Nefarius Virtual Gamepad Emulation Bus** for the device status. |
-| The game ignores the controller | Test in `joy.cpl` first. If Windows receives input, reopen the game with the phone already connected and check its controller settings. The game needs XInput support. |
-| The phone says motion needs a secure connection | Check that the controller page starts with `https://` and that the phone trusts `playlink-ca.crt`. If your PC’s Wi-Fi IP address has changed, recreate the HTTPS certificate for the current address and scan the new QR code. |
+| The phone can’t open the QR link | Check that both devices are on the same Wi-Fi and PlayLink is still running. If Windows Firewall prompts you, allow the Node.js runtime on **private networks**. Some guest networks block connections between devices. |
+| PlayLink can’t connect to ViGEmBus | Complete the driver setup and restart Windows. If the issue persists, check **Device Manager → System devices → Nefarius Virtual Gamepad Emulation Bus**. |
+| Windows responds to input but the game ignores it | Relaunch the game with the phone already paired. Check the game’s controller settings and XInput support. |
+| The phone says tilt needs a secure connection | Start PlayLink with HTTPS, check that your phone trusts `playlink-ca.crt`, and scan the new QR code. If your PC’s Wi-Fi IP changed, create a new server certificate for that address. |
+| Tilt shows no motion or won’t calibrate | Check your browser’s motion permission. Hold the phone upright, move it slightly, then hold it steady and tap **Calibrate**. |
+
+To stop PlayLink, close its running window on your PC.
 
 ## Run from source
 
-Use the current source to try the landscape and motion changes before they are packaged in a Windows installer. Download the branch ZIP or clone this repository. Install [Node.js LTS](https://nodejs.org/en/download) and [Python 3](https://www.python.org/downloads/windows/), then open PowerShell in the folder containing `package.json` and run:
+Download **Source code (zip)** from the [latest release](https://github.com/singhanirudra007-lab/playlink/releases/latest) or clone this repository. Install [Node.js LTS](https://nodejs.org/en/download) and [Python 3](https://www.python.org/downloads/windows/). Open PowerShell in the folder containing `package.json` and run:
 
 ```powershell
 npm.cmd ci
@@ -80,7 +91,7 @@ python -m pip install -r requirements.txt
 npm.cmd start
 ```
 
-For HTTPS when running from source, create the certificates using the steps above, then set these variables in the same PowerShell window before starting:
+Complete ViGEmBus setup if it opens during the Python install. To run from source with HTTPS, create the certificates using the steps above, then run these commands in the same PowerShell window:
 
 ```powershell
 $env:PLAYLINK_TLS_CERT = "$env:USERPROFILE\playlink-cert.pem"
@@ -88,10 +99,6 @@ $env:PLAYLINK_TLS_KEY = "$env:USERPROFILE\playlink-key.pem"
 npm.cmd start
 ```
 
-## What’s new in v0.1.1
+## License
 
-- More space between **RB/RT and Y** and between **LT/LB and Up** for pressing those controls together.
-- Larger left and right analog sticks in portrait and landscape.
-
-LICENSE
-https://github.com/singhanirudra007-lab/playlink/blob/22e818404f54ae1147ae1a138797051f7db3e886/LICENSE
+PlayLink’s source code is available under the [MIT License](LICENSE). Bundled third-party components retain their own licenses.
