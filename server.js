@@ -64,7 +64,7 @@ const isAdmin = req => demo || (req.socket.remoteAddress?.replace(/^::ffff:/, ''
 
 const assets = new Map(await Promise.all([
   ['/', 'index.html', 'text/html'], ['/controller', 'index.html', 'text/html'],
-  ['/app.js', 'app.js', 'text/javascript'], ['/style.css', 'style.css', 'text/css']
+  ['/app.js', 'app.js', 'text/javascript'], ['/tilt.js', 'tilt.js', 'text/javascript'], ['/style.css', 'style.css', 'text/css']
 ].map(async ([route, file, type]) => [route, [await readFile(new URL('./public/' + file, import.meta.url)), type]])));
 async function handleRequest(req, res) {
   const path = req.url.split('?')[0];
