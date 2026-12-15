@@ -103,8 +103,8 @@ footer span:first-child { font-weight: 760; letter-spacing: .12em; }
   grid-template-areas: "lt rt" "dpad face" "left right" "middle middle";
   justify-items: center;
   align-items: center;
-  column-gap: 12px;
-  row-gap: 16px;
+  column-gap: 28px;
+  row-gap: 22px;
   padding: 14px 12px;
   background: linear-gradient(165deg, #242424, #191919 76%);
   touch-action: none;
@@ -128,7 +128,7 @@ footer span:first-child { font-weight: 760; letter-spacing: .12em; }
 .trigger { width: min(100%, 145px); min-height: 37px !important; }
 [data-button="lt"] { grid-area: lt; }
 [data-button="rt"] { grid-area: rt; }
-.cluster { display: grid; grid-template-columns: repeat(3, var(--key)); grid-template-rows: repeat(3, var(--key)); gap: 3px; }
+.cluster { display: grid; grid-template-columns: repeat(3, var(--key)); grid-template-rows: repeat(3, var(--key)); gap: clamp(6px, 1.2vw, 10px); }
 .dpad { grid-area: dpad; }
 .face { grid-area: face; }
 .cluster button { grid-area: 1 / 2; font-size: clamp(13px, 4vw, 19px); }
@@ -138,7 +138,7 @@ footer span:first-child { font-weight: 760; letter-spacing: .12em; }
 .cluster button:nth-child(4) { grid-area: 3 / 2; }
 .left-stick { grid-area: left; }
 .right-stick { grid-area: right; }
-.stick-group { display: grid; justify-items: center; gap: 6px; }
+.stick-group { display: grid; justify-items: center; gap: 14px; }
 .stick-group button { width: 40px; height: 28px; font-size: 10px; }
 .stick { position: relative; display: grid; place-items: center; width: var(--stick-size); aspect-ratio: 1; border-radius: 50%; border: 1px solid #666; background: #111; box-shadow: inset 0 2px 8px #000; touch-action: none; }
 .stick i { width: 56%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 48% 36%, #535353, #363636 67%, #252525 70%); border: 1px solid #858585; pointer-events: none; }
@@ -174,19 +174,22 @@ footer span:first-child { font-weight: 760; letter-spacing: .12em; }
     --stick-size: clamp(58px, calc(var(--screen-height) * .31), 120px);
     grid-template-columns: minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);
     grid-template-areas: "lt middle middle rt" "dpad left right face";
-    column-gap: 7px;
-    row-gap: 12px;
+    column-gap: clamp(12px, 2vw, 22px);
+    row-gap: 22px;
     padding: 9px 11px;
   }
   .trigger { min-height: 32px !important; }
+  .cluster { align-self: start; margin-bottom: clamp(20px, 7vh, 32px); }
   .cluster button { font-size: 15px; }
+  .stick-group { align-self: end; }
   .motion { padding: 8px; }
   .game-mode-message { font-size: 11px; }
 }
 
-@media (orientation:landscape) and (max-height:280px) {
-  .gamepad { gap: 7px 5px; padding: 6px; }
-  .stick-group { gap: 4px; }
+@media (orientation:landscape) and (max-height:340px) {
+  .gamepad { row-gap: clamp(10px, 5vh, 16px); padding-block: 3px; }
+  .cluster { gap: 5px; margin-bottom: clamp(5px, calc(5px + (var(--screen-height) - 195px) / 8), 20px); }
+  .stick-group { gap: 10px; }
   .stick-group button { height: 23px; }
   .trigger { min-height: 28px !important; }
 }
