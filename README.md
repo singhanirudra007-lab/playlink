@@ -1,6 +1,6 @@
 # PlayLink
 
-Turn your phone into a wireless game controller for your Windows PC. Open PlayLink, scan the QR code, and use your phone’s touchscreen to play. For racing games, you can also tilt your phone to steer.
+Turn your phone into a wireless game controller for your Windows PC. Open PlayLink, scan the QR code, and use your phone’s touchscreen to play. Tilt your phone to steer in racing games or control the camera in games that accept right-stick aiming.
 
 [**Download PlayLink for Windows**](https://github.com/singhanirudra007-lab/playlink/releases/latest/download/PlayLinkSetup.exe) · [View releases](https://github.com/singhanirudra007-lab/playlink/releases)
 
@@ -24,7 +24,11 @@ The Windows installer includes the runtimes PlayLink needs. Your phone runs the 
 
 **Test your controls in Windows:** Press **Windows key + R**, type `joy.cpl`, and press **Enter**. Select the controller and open **Properties → Test**. Press **A** and move the left stick on your phone. The button indicator and stick position should respond.
 
-## Tilt steering for racing games
+## Landscape play
+
+Turn your phone sideways and tap **Lock screen**. PlayLink requests fullscreen and keeps the controls visible in the available space. If fullscreen is unavailable, the browser bars stay visible and PlayLink uses a compact controller. Tap **Unlock screen** to return to the normal page.
+
+## Tilt controls
 
 Touch controls work with the standard setup. To read your phone’s motion, PlayLink needs a trusted HTTPS connection. This setup was tested with Android Chrome.
 
@@ -48,14 +52,14 @@ Touch controls work with the standard setup. To read your phone’s motion, Play
 4. Copy **`playlink-ca.crt`** from your PC’s Downloads folder to your phone. On Android, open **Settings**, search for **CA certificate**, and install the `.crt` file you just created. You only need to transfer that `.crt` file. Keep the private keys on your PC and out of GitHub.
 5. Open **PlayLink** from Start again. It will pick up the certificate and key you saved in your Windows user folder. Open the new **`https://`** dashboard and scan the new QR code. The controller page should open over HTTPS without a certificate warning.
 
-### Calibrate and steer
+### Calibrate and check your input
 
-1. Tap **Enable tilt steering** on your phone. Allow motion access if your browser asks.
-2. Hold the phone like a steering wheel, with the screen facing you. Keep it steady in your straight-ahead position and tap **Calibrate**.
-3. Tilt left and right. The first value under **LEFT STICK** in the dashboard’s **Input monitor** should move away from `0.00`. If steering goes the wrong way, tap **Reverse**.
-4. In your racing game, set steering to the controller’s **left stick** if the game offers that setting. Use the on-screen buttons or triggers for gas and brake according to your game’s controls.
+1. Pair your phone and tap **Motion → Enable tilt**. Allow motion access if asked.
+2. Choose **Steering · Left stick** for racing or **Aiming · Right stick** for camera movement. Hold the phone upright in your playing position, tap **Calibrate**, and keep it steady until you see **Calibrated**.
+3. Check **Input monitor** on the PC. Steering moves the left stick horizontally. Aiming moves the right stick horizontally and vertically. Adjust **Sensitivity** or the inversion options to suit the game.
+4. Close **Motion** when you are ready to play. The touch stick takes priority while you hold it. Recalibrate if you rotate the screen or change your grip.
 
-If the car drifts while you hold the phone straight, tap **Calibrate** again in your normal driving position.
+Aim mode uses the game's normal XInput camera controls. Look speed, dead zones, and input support vary by game.
 
 ## Troubleshooting
 
@@ -68,7 +72,7 @@ If the car drifts while you hold the phone straight, tap **Calibrate** again in 
 
 ## Run from source
 
-The Windows installer is the quickest way to play. If you want to work on the code, download **Source code (zip)** from the release or clone this repository. Install [Node.js LTS](https://nodejs.org/en/download) and [Python 3](https://www.python.org/downloads/windows/), then open PowerShell in the folder containing `package.json` and run:
+Use the current source to try the landscape and motion changes before they are packaged in a Windows installer. Download the branch ZIP or clone this repository. Install [Node.js LTS](https://nodejs.org/en/download) and [Python 3](https://www.python.org/downloads/windows/), then open PowerShell in the folder containing `package.json` and run:
 
 ```powershell
 npm.cmd ci

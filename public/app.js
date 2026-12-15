@@ -1,3 +1,5 @@
+import {createTiltControls} from './tilt.js';
+
 const byId = id => document.getElementById(id);
 const {demo} = await fetch('/config').then(response => response.json());
 byId('mode').textContent = demo ? '● Simulation' : '● Local Wi-Fi';
@@ -8,100 +10,99 @@ if (fragment) history.replaceState(null, '', location.pathname);
 
 if (controller) {
   document.body.classList.add('controller-page');
-  byId('nav').textContent = 'Host dashboard ↗';
+  byId('nav').textContent = 'Host dashboard';
   byId('nav').href = '/';
   const status = byId('status');
   const join = byId('join');
   const keyInput = byId('key');
   const leave = byId('leave');
   const tiltControls = byId('tilt-controls');
-  const tiltToggle = byId('tilt-toggle');
-  const tiltCalibrate = byId('tilt-calibrate');
-  const tiltReverse = byId('tilt-reverse');
-  const tiltStatus = byId('tilt-status');
-  let tiltEnabled = false, tiltPending = false, tiltNeutral, tiltHeading, tiltScreen, tiltTimer;
-  let tiltX = 0;
-  const radians = Math.PI / 180;
+  const motionSettings = byId('motion-settings');
+  const gameMode = byId('game-mode');
+  const gameModeStatus = byId('game-mode-status');
+  let locked = false, wakeLock, fullscreenPending = false;
 
-  function clearTilt(text) {
-    clearTimeout(tiltTimer);
-    tiltNeutral = tiltHeading = tiltScreen = undefined;
-    tiltX = 0;
-    if (tiltEnabled) tiltStatus.textContent = text;
+  function updateViewport() {
+    const height = window.visualViewport?.height ?? innerHeight;
+    document.documentElement.style.setProperty('--screen-height', height + 'px');
+  }
+  updateViewport();
+  window.addEventListener('resize', updateViewport);
+  window.visualViewport?.addEventListener('resize', updateViewport);
+
+  function setMotionPanel(open) {
+    tiltControls.hidden = !open;
+    motionSettings.setAttribute('aria-expanded', String(open));
   }
 
-  function onOrientation(event) {
-    if (!tiltEnabled || !paired || document.hidden || !Number.isFinite(event.beta) || !Number.isFinite(event.gamma)) return;
-    const angle = screen.orientation?.angle ?? window.orientation ?? 0;
-    const x = Math.cos(event.beta * radians) * Math.sin(event.gamma * radians);
-    const y = Math.sin(event.beta * radians);
-    if (Math.hypot(x, y) < .35) {
-      clearTilt('Hold the phone more upright.');
-      return;
-    }
-    if (tiltScreen !== angle) {
-      tiltNeutral = undefined;
-      tiltScreen = angle;
-    }
-    const rotation = angle * radians;
-    const horizontal = x * Math.cos(rotation) + y * Math.sin(rotation);
-    const vertical = y * Math.cos(rotation) - x * Math.sin(rotation);
-    tiltHeading = Math.atan2(horizontal, vertical);
-    if (tiltNeutral === undefined) tiltNeutral = tiltHeading;
-    const diff = tiltHeading - tiltNeutral;
-    const delta = Math.atan2(Math.sin(diff), Math.cos(diff)) / radians;
-    const steering = Math.min(1, Math.max(0, (Math.abs(delta) - 3) / 27));
-    tiltX = Math.sign(delta) * steering * (tiltReverse.checked ? -1 : 1);
-    tiltStatus.textContent = 'Tilt steering active';
-    clearTimeout(tiltTimer);
-    tiltTimer = setTimeout(() => clearTilt('Waiting for phone motion…'), 750);
-  }
-
-  function setTilt(enabled) {
-    tiltEnabled = enabled;
-    tiltToggle.setAttribute('aria-pressed', String(enabled));
-    tiltToggle.textContent = enabled ? 'Disable tilt steering' : 'Enable tilt steering';
-    tiltCalibrate.hidden = byId('tilt-reverse-label').hidden = !enabled;
-    clearTilt('Hold the phone upright and steady.');
-    if (enabled) {
-      window.addEventListener('deviceorientation', onOrientation);
-      tiltTimer = setTimeout(() => clearTilt('No motion detected. Check your browser’s motion settings.'), 2200);
-    } else {
-      window.removeEventListener('deviceorientation', onOrientation);
-      tiltStatus.textContent = '';
-    }
-  }
-
-  tiltToggle.addEventListener('click', async () => {
-    if (tiltEnabled) return setTilt(false);
-    if (tiltPending) return;
-    if (!window.isSecureContext) {
-      tiltStatus.textContent = 'Your browser needs a secure connection for phone motion.';
-      return;
-    }
-    const sensor = window.DeviceOrientationEvent;
-    if (!sensor) {
-      tiltStatus.textContent = 'Phone orientation is unavailable in this browser.';
-      return;
-    }
-    tiltPending = true;
+  async function keepAwake() {
+    if (!locked || document.hidden || wakeLock || !navigator.wakeLock) return;
     try {
-      if (typeof sensor.requestPermission === 'function' && await sensor.requestPermission() !== 'granted') {
-        tiltStatus.textContent = 'Motion permission was declined.';
+      const lock = await navigator.wakeLock.request('screen');
+      if (!locked || wakeLock) {
+        await lock.release();
         return;
       }
-      if (paired) setTilt(true);
-    } catch {
-      tiltStatus.textContent = 'Could not access phone motion.';
-    } finally {
-      tiltPending = false;
+      wakeLock = lock;
+      lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = undefined; });
+    } catch { /* The OS can decline a wake lock. */ }
+  }
+
+  function setLocked(active) {
+    locked = active;
+    document.body.classList.toggle('game-mode', active);
+    gameMode.textContent = active ? 'Unlock screen' : 'Lock screen';
+    gameMode.setAttribute('aria-pressed', String(active));
+    gameModeStatus.hidden = true;
+    if (active) {
+      setMotionPanel(false);
+      window.scrollTo(0, 0);
+      keepAwake();
+    } else {
+      wakeLock?.release().catch(() => {});
+      wakeLock = undefined;
+    }
+  }
+
+  const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+  async function exitGameMode() {
+    setLocked(false);
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (fullscreenElement() && exit) {
+      try { await exit.call(document); }
+      catch { /* Browser fullscreen may already be closing. */ }
+    }
+  }
+
+  gameMode.addEventListener('click', async () => {
+    if (locked) return exitGameMode();
+    setLocked(true);
+    const root = document.documentElement;
+    const request = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (request && !fullscreenPending) {
+      fullscreenPending = true;
+      try {
+        await request.call(root);
+        if (!locked && fullscreenElement()) await exitGameMode();
+        if (fullscreenElement()) return;
+      } catch { /* The controller still fits the visible browser area. */ }
+      finally { fullscreenPending = false; }
+    }
+    if (locked) {
+      gameModeStatus.textContent = 'Compact mode · This browser keeps its controls visible.';
+      gameModeStatus.hidden = false;
     }
   });
-  tiltCalibrate.addEventListener('click', () => {
-    if (tiltHeading === undefined) return;
-    tiltNeutral = tiltHeading;
-    tiltX = 0;
-  });
+
+  for (const event of ['fullscreenchange', 'webkitfullscreenchange']) {
+    document.addEventListener(event, () => {
+      if (fullscreenElement()) gameModeStatus.hidden = true;
+      else if (locked && !fullscreenPending) setLocked(false);
+      updateViewport();
+    });
+  }
+  motionSettings.addEventListener('click', () => setMotionPanel(tiltControls.hidden));
+
   const axes = [0, 0, 0, 0];
   const held = new Map();
   const gamepad = document.querySelector('.gamepad');
@@ -109,6 +110,14 @@ if (controller) {
   const sticks = [...gamepad.querySelectorAll('[data-stick]')];
   const stickOwners = new Map();
   let socket, paired = false, secret, reconnect, frame, lastSnapshot, lastSent = 0;
+
+  const tilt = createTiltControls({
+    toggle: byId('tilt-toggle'), calibrate: byId('tilt-calibrate'),
+    options: byId('motion-options'), status: byId('tilt-status'),
+    mode: byId('tilt-mode'), sensitivity: byId('tilt-sensitivity'),
+    reverse: byId('tilt-reverse'), invertY: byId('tilt-invert-y'),
+    invertYLabel: byId('tilt-invert-y-label'), onCenter: () => sendState(true),
+  });
 
   function paint() {
     const buttons = new Set(held.values());
@@ -119,7 +128,12 @@ if (controller) {
     if (!paired || socket?.readyState !== WebSocket.OPEN) return;
     const now = performance.now();
     if (!force && now - lastSent < 15) return;
-    const outputAxes = tiltEnabled && !stickOwners.has(sticks[0]) ? [tiltX, ...axes.slice(1)] : axes;
+    const outputAxes = [...axes];
+    const motion = tilt.axis(now);
+    if (motion && !stickOwners.has(sticks[motion.index / 2])) {
+      outputAxes[motion.index] = motion.output[0];
+      if (motion.index === 2) outputAxes[3] = motion.output[1];
+    }
     const snapshot = JSON.stringify({type: 'state', axes: outputAxes, buttons: paint()});
     if ((force || snapshot !== lastSnapshot) && socket.bufferedAmount < 2048) {
       socket.send(snapshot);
@@ -132,13 +146,12 @@ if (controller) {
     frame = requestAnimationFrame(update);
   }
   function reset() {
-    clearTilt('Hold the phone upright and steady.');
     axes.fill(0);
     held.clear();
     stickOwners.clear();
     for (const stick of sticks) stick.firstElementChild.style.transform = '';
     paint();
-    sendState(true);
+    tilt.suspend();
   }
   function connect(key) {
     if (socket && socket.readyState < WebSocket.CLOSING) return;
@@ -158,7 +171,7 @@ if (controller) {
       lastSnapshot = undefined;
       join.hidden = true;
       leave.hidden = false;
-      tiltControls.hidden = false;
+      motionSettings.hidden = false;
       status.textContent = 'Player ' + message.slot + (demo ? ' · Connected to simulation' : ' · Connected');
       update();
     });
@@ -168,8 +181,10 @@ if (controller) {
       reset();
       join.hidden = false;
       leave.hidden = true;
-      tiltControls.hidden = true;
-      setTilt(false);
+      motionSettings.hidden = true;
+      setMotionPanel(false);
+      tilt.disable();
+      if (locked) exitGameMode();
       join.querySelector('button').disabled = false;
       const retry = event.code === 1006 && secret !== undefined;
       status.textContent = retry ? 'Connection lost. Reconnecting…' : event.reason || 'Disconnected.';
@@ -240,7 +255,10 @@ if (controller) {
   gamepad.addEventListener('contextmenu', event => event.preventDefault());
   window.addEventListener('blur', reset);
   window.addEventListener('pagehide', () => { reset(); socket?.close(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) reset();
+    else keepAwake();
+  });
   setInterval(() => {
     if (paired && socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({type: 'heartbeat'}));
   }, 1000);
@@ -272,7 +290,7 @@ if (controller) {
     byId('slots').append(row);
     return row;
   });
-  for (const name of 'a b x y up down left right lb rb lt rt start select ls rs'.split(' ')) {
+  for (const name of 'a b x y up down left right lt rt start select ls rs'.split(' ')) {
     const indicator = document.createElement('span');
     indicator.textContent = name.toUpperCase();
     indicators.set(name, indicator);
